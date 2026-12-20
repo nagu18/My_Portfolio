@@ -258,21 +258,32 @@ function tagTexture() {
   ctx.restore();
   ctx.strokeStyle = "#586461"; ctx.lineWidth = 2.5; ctx.setLineDash([8, 7]);
   ctx.beginPath(); ctx.roundRect(16, 16, 480, 184, 12); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = "#86b8a8"; ctx.lineWidth = 9; ctx.lineJoin = "round"; ctx.lineCap = "square";
-  ctx.beginPath();
-  ctx.moveTo(52, 147); ctx.lineTo(52, 67);
-  ctx.moveTo(96, 67); ctx.lineTo(54, 111); ctx.lineTo(99, 147);
-  ctx.moveTo(116, 147); ctx.lineTo(116, 67); ctx.lineTo(165, 147); ctx.lineTo(165, 67);
-  ctx.stroke();
-  ctx.strokeStyle = "#53645f"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(190, 55); ctx.lineTo(190, 160); ctx.stroke();
-  ctx.fillStyle = "#a1aaa5"; ctx.font = "600 29px monospace"; ctx.textBaseline = "middle";
-  const letters = "NAGENDAR";
-  for (let i = 0; i < letters.length; i++) ctx.fillText(letters[i], 210 + i * 34, 103);
-  ctx.fillStyle = "#6e9d8e"; ctx.fillRect(211, 133, 94, 3);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  // The OffSec mark is loaded as a vector to keep the embroidered badge crisp.
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "700 34px monospace"; ctx.fillStyle = "#c9b3f1";
+  ctx.fillText("TRY HARDER", 256, 146);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#6ecbcf";
+  ctx.beginPath(); ctx.moveTo(53, 146); ctx.lineTo(119, 146); ctx.stroke();
+  ctx.strokeStyle = "#a982e3";
+  ctx.beginPath(); ctx.moveTo(393, 146); ctx.lineTo(459, 146); ctx.stroke();
+  const fallbackWordmark = () => {
+    ctx.font = "700 54px sans-serif"; ctx.fillStyle = "#e2e9e7";
+    ctx.fillText("OffSec", 256, 81);
+    texture.needsUpdate = true;
+  };
+  if (typeof Image !== "undefined") {
+    const logo = new Image();
+    logo.onload = () => {
+      ctx.drawImage(logo, 113, 37, 286, 69);
+      texture.needsUpdate = true;
+    };
+    logo.onerror = fallbackWordmark;
+    logo.src = `${import.meta.env?.BASE_URL ?? "/"}images/offsec-logo.svg`;
+  } else fallbackWordmark();
   return texture;
 }
 

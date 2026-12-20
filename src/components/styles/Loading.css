@@ -1,0 +1,239 @@
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  z-index: 999999999;
+  overflow: hidden;
+  isolation: isolate;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(90deg, rgba(0, 255, 157, 0.03) 1px, transparent 1px),
+    linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    radial-gradient(ellipse at 0% 0%, rgba(0, 255, 157, 0.07), transparent 24%),
+    radial-gradient(ellipse at 50% 50%, #0b1c17 0%, #07110f 34%, #04080a 73%);
+  background-size: 48px 48px, 48px 48px, auto, auto;
+  color: #eae5ec;
+}
+
+.loading-visual,
+.loading-visual canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.loading-touch-field,
+.loading-touch-orbits {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.loading-visual .loading-touch-glyphs {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 130%;
+  height: 130%;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: loading-touch-flow 8s linear infinite;
+}
+
+.loading-visual .loading-touch-glyphs--first { animation-delay: -1.5s; }
+.loading-visual .loading-touch-glyphs--second { animation-delay: -3.8s; }
+
+.loading-visual .loading-touch-orbit {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--touch-radius, 0px) * 5.2);
+  height: calc(var(--touch-radius, 0px) * 5.2);
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: loading-touch-spiral 3.2s linear infinite;
+}
+
+.loading-visual .loading-touch-orbit--first { animation-delay: -0.8s; }
+.loading-visual .loading-touch-orbit--second { animation-delay: -2.4s; }
+
+.loading-touch-rim {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--touch-radius, 0px) * 2.22);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(transparent 0deg, rgba(0, 255, 157, 0.1) 45deg,
+    #00e5ff 80deg, transparent 125deg, transparent 225deg,
+    rgba(0, 255, 157, 0.75) 265deg, transparent 310deg);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 86%, #000 90%, #000 92%, transparent 96%);
+  mask-image: radial-gradient(circle closest-side, transparent 86%, #000 90%, #000 92%, transparent 96%);
+  opacity: 0.7;
+  pointer-events: none;
+  will-change: transform;
+  animation: loading-touch-rim-spin 3.6s linear infinite;
+  transition: opacity 250ms ease;
+}
+
+.loading-visual .loading-touch-hole {
+  transform-origin: center;
+}
+
+@keyframes loading-touch-flow {
+  0% { transform: translate(-50%, -50%) rotate(-3deg) scale(1.13); opacity: 0; }
+  18% { opacity: 0.85; }
+  78% { opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) rotate(6deg) scale(0.96); opacity: 0; }
+}
+
+@keyframes loading-touch-spiral {
+  0% { transform: translate(-50%, -50%) rotate(-30deg) scale(1.2); opacity: 0; }
+  14% { opacity: 0.95; }
+  70% { opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) rotate(65deg) scale(0.61); opacity: 0; }
+}
+
+@keyframes loading-touch-rim-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.loading-screen--finishing .loading-touch-hole,
+.loading-screen--finishing .loading-touch-orbits {
+  animation: loading-touch-collapse 950ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.loading-screen--finishing .loading-touch-rim { opacity: 0; }
+
+@keyframes loading-touch-collapse {
+  0%, 45% { transform: scale(1); }
+  100% { transform: scale(0.04); }
+}
+
+.loading-visual--fallback::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(44vw, 51vh, 640px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #00ff9d;
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 0 18px rgba(0, 255, 157, 0.35);
+}
+
+@media (max-width: 699px) {
+  .loading-visual--fallback::before {
+    width: min(60vw, 51vh, 640px);
+  }
+}
+
+.loading-readout {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(112px, 32vw, 30vh);
+  display: grid;
+  justify-items: center;
+  gap: clamp(5px, 1.2vmin, 10px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+
+.loading-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #a4beb3;
+  font-size: clamp(8px, 1.35vmin, 11px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.loading-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accentColor, #00ff9d);
+  box-shadow: 0 0 6px rgba(0, 255, 157, 0.45);
+}
+
+.loading-percent {
+  color: var(--accentColor, #00ff9d);
+  font-size: clamp(14px, 3vmin, 25px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(0, 255, 157, 0.18);
+}
+
+.loading-progress {
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(0, 255, 157, 0.15);
+}
+
+.loading-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #00ff9d, #00e5ff);
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.65);
+  transition: transform 120ms linear;
+}
+
+.loading-screen--finishing {
+  animation: loading-screen-exit 950ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+
+.loading-screen--finishing .loading-readout {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+@keyframes loading-screen-exit {
+  0%, 45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen--finishing {
+    animation-duration: 150ms;
+  }
+
+  .loading-progress span,
+  .loading-screen--finishing .loading-readout {
+    transition: none;
+  }
+
+  .loading-visual .loading-touch-glyphs {
+    animation: none;
+    transform: translate(-50%, -50%);
+    opacity: 0.6;
+    will-change: auto;
+  }
+
+  .loading-visual .loading-touch-orbit {
+    animation: none;
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.6;
+    will-change: auto;
+  }
+
+  .loading-touch-rim { animation: none; opacity: 0; will-change: auto; }
+
+  .loading-screen--finishing .loading-touch-hole,
+  .loading-screen--finishing .loading-touch-orbits { animation: none; }
+}

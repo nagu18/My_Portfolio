@@ -1,0 +1,122 @@
+.header-shell {
+  display: contents;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  max-width: var(--cMaxWidth);
+  width: var(--cWidth);
+  justify-content: flex-end;
+  padding: 20px 0px;
+  margin-bottom: -100px;
+  box-sizing: border-box;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  z-index: 9999;
+}
+.header-gyro-slot {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+}
+.header-gyro-slot:empty {
+  display: none;
+}
+.header ul {
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-gap: 40px;
+  row-gap: 8px;
+  align-items: end;
+}
+.header ul li {
+  margin-left: 0px;
+  letter-spacing: 1px;
+  color: #ccc;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media only screen and (min-width: 500px) {
+  .header {
+    padding: 20px 0px;
+  }
+  .header ul {
+    flex-direction: row;
+    align-items: center;
+    font-size: 14px;
+  }
+  .header ul li {
+    color: #eae5ec;
+  }
+}
+@media only screen and (min-width: 1200px) {
+  .header {
+    padding: 35px 0px;
+  }
+  .header ul {
+    column-gap: 80px;
+    font-size: 16px;
+  }
+}
+
+@media screen and (max-width: 1024.98px), screen and (pointer: coarse) and (hover: none) {
+  html {
+    scroll-padding-top: calc(57px + max(4px, env(safe-area-inset-top, 0px)));
+  }
+
+  /* Keep the bar in the document's scrolling layer on touch browsers. */
+  .main-body {
+    overflow: visible;
+  }
+
+  .header-shell {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 0;
+    z-index: 9999;
+    isolation: isolate;
+  }
+
+  .header {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    position: relative;
+    inset: auto;
+    transform: none;
+    margin: 0;
+    z-index: auto;
+    gap: 8px;
+    padding: max(4px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
+    background: linear-gradient(to bottom, #04080a, #07100f);
+    border-bottom: 1px solid rgba(0, 255, 157, 0.1);
+  }
+
+  .header ul {
+    margin-left: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(12px, 4vw, 36px);
+    font-size: clamp(12px, 2vw, 15px);
+  }
+
+  .header ul a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (hover: none) {
+  .header .hover-link:hover .hover-in {
+    transform: none;
+  }
+}

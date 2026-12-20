@@ -1,0 +1,38 @@
+.techstack {
+  padding: clamp(60px, 8vw, 120px) 0 clamp(64px, 8vw, 120px);
+  min-height: auto;
+}
+
+.techstack-heading {
+  width: 100%;
+  text-align: center;
+}
+
+.techstack-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #86b9a8;
+  font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.techstack-kicker::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--accentColor);
+}
+
+.techstack .techstack-heading h2 {
+  margin: 12px 0 8px;
+}
+
+.techstack-subtitle {
+  margin-bottom: 0;
+}
+
+.techstack .arsenal-grid {
+  margin-top: clamp(28px, 4vw, 56px);
+}

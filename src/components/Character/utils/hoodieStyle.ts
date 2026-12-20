@@ -243,50 +243,6 @@ function cuffFabric(fleece: THREE.MeshStandardMaterial) {
   return material;
 }
 
-function tagTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512; canvas.height = 216;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#20282b";
-  ctx.beginPath(); ctx.roundRect(4, 4, 504, 208, 18); ctx.fill();
-  // Fine woven threads and a stitched border.
-  ctx.save(); ctx.clip();
-  ctx.strokeStyle = "rgba(160,180,176,.10)"; ctx.lineWidth = 1;
-  for (let x = -220; x < 512; x += 5) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 216, 216); ctx.stroke();
-  }
-  ctx.restore();
-  ctx.strokeStyle = "#586461"; ctx.lineWidth = 2.5; ctx.setLineDash([8, 7]);
-  ctx.beginPath(); ctx.roundRect(16, 16, 480, 184, 12); ctx.stroke(); ctx.setLineDash([]);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  // The OffSec mark is loaded as a vector to keep the embroidered badge crisp.
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "700 34px monospace"; ctx.fillStyle = "#c9b3f1";
-  ctx.fillText("TRY HARDER", 256, 146);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#6ecbcf";
-  ctx.beginPath(); ctx.moveTo(53, 146); ctx.lineTo(119, 146); ctx.stroke();
-  ctx.strokeStyle = "#a982e3";
-  ctx.beginPath(); ctx.moveTo(393, 146); ctx.lineTo(459, 146); ctx.stroke();
-  const fallbackWordmark = () => {
-    ctx.font = "700 54px sans-serif"; ctx.fillStyle = "#e2e9e7";
-    ctx.fillText("OffSec", 256, 81);
-    texture.needsUpdate = true;
-  };
-  if (typeof Image !== "undefined") {
-    const logo = new Image();
-    logo.onload = () => {
-      ctx.drawImage(logo, 113, 37, 286, 69);
-      texture.needsUpdate = true;
-    };
-    logo.onerror = fallbackWordmark;
-    logo.src = `${import.meta.env?.BASE_URL ?? "/"}images/offsec-logo.svg`;
-  } else fallbackWordmark();
-  return texture;
-}
-
 function attachSkinned(parent: THREE.SkinnedMesh, geometry: THREE.BufferGeometry,
   material: THREE.Material, name: string, skin?: { indices: number[]; weights: number[] }) {
   if (skin) {
@@ -315,7 +271,128 @@ function attachSkinned(parent: THREE.SkinnedMesh, geometry: THREE.BufferGeometry
   parent.add(mesh);
 }
 
-function addFittedHood(hood: THREE.SkinnedMesh, fleece: THREE.MeshStandardMaterial) {
+// A small terminal emblem printed directly on the fabric.
+function hoodieEmblem() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.lineJoin = "miter";
+  ctx.lineCap = "square";
+  ctx.lineWidth = 12;
+  ctx.strokeStyle = "#42c9a5";
+  // Open hexagon around a terminal prompt.
+  ctx.beginPath();
+  ctx.moveTo(194, 53); ctx.lineTo(128, 24); ctx.lineTo(48, 66);
+  ctx.lineTo(48, 174); ctx.lineTo(112, 210);
+  ctx.moveTo(144, 210); ctx.lineTo(208, 174); ctx.lineTo(208, 92);
+  ctx.stroke();
+  ctx.strokeStyle = "#57bfd0";
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(78, 91); ctx.lineTo(111, 119); ctx.lineTo(78, 147);
+  ctx.moveTo(127, 149); ctx.lineTo(174, 149);
+  ctx.stroke();
+  // Match the warm accent used for offensive security on the site.
+  ctx.strokeStyle = "#ff8650";
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(204, 57); ctx.lineTo(215, 63); ctx.lineTo(215, 75);
+  ctx.stroke();
+  return printedEmblem(canvas);
+}
+
+// A dark skull print with a fine teal edge follows the chest fabric.
+function hoodieSkull() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d")!;
+  ctx.scale(2, 2);
+  const outline = new Path2D(`M128 16 C78 16 41 46 36 89
+    C33 109 38 128 43 142 L35 155 Q35 165 49 173 L59 177
+    Q66 178 73 166 Q82 157 93 170 L100 228 Q101 239 109 239
+    L112 239 L112 184 Q115 179 118 184 L118 239 L125 239
+    L125 181 Q128 176 131 181 L131 239 L138 239 L138 184
+    Q141 179 144 184 L144 239 L148 239 Q156 239 157 228
+    L163 170 Q174 157 183 166 Q190 178 197 177 L207 173
+    Q221 165 221 155 L213 142 C218 128 223 109 220 89
+    C215 46 178 16 128 16 Z`);
+  const eyes = new Path2D(`M48 102 Q75 111 108 127 Q118 134 109 141
+    Q76 144 57 128 Q50 119 48 102 Z
+    M208 102 Q181 111 148 127 Q138 134 147 141
+    Q180 144 199 128 Q206 119 208 102 Z
+    M123 143 L116 162 Q120 166 125 158 L127 146 Z
+    M133 143 L140 162 Q136 166 131 158 L129 146 Z`);
+  const shape = new Path2D(outline);
+  shape.addPath(eyes);
+  const shade = ctx.createLinearGradient(40, 18, 200, 235);
+  shade.addColorStop(0, "#384348");
+  shade.addColorStop(0.45, "#172126");
+  shade.addColorStop(1, "#090f13");
+  ctx.fillStyle = shade;
+  ctx.fill(shape, "evenodd");
+  const edge = ctx.createLinearGradient(32, 24, 220, 220);
+  edge.addColorStop(0, "#69d3ba");
+  edge.addColorStop(0.55, "#318c80");
+  edge.addColorStop(1, "#348da2");
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 3.5;
+  ctx.lineJoin = "round";
+  ctx.stroke(outline);
+  ctx.strokeStyle = "#467d77";
+  ctx.lineWidth = 2;
+  ctx.stroke(eyes);
+  return printedEmblem(canvas);
+}
+
+function printedEmblem(canvas: HTMLCanvasElement) {
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return new THREE.MeshStandardMaterial({ map: texture, roughness: 1, metalness: 0,
+    alphaTest: 0.35, side: THREE.DoubleSide });
+}
+
+function hoodieWarning() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.strokeStyle = "#ff8650";
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(128, 24); ctx.lineTo(232, 218); ctx.lineTo(24, 218); ctx.closePath(); ctx.stroke();
+  ctx.lineWidth = 17;
+  ctx.beginPath(); ctx.moveTo(128, 88); ctx.lineTo(128, 148); ctx.stroke();
+  ctx.fillStyle = "#ff8650";
+  ctx.beginPath(); ctx.arc(128, 180, 10, 0, Math.PI * 2); ctx.fill();
+  return printedEmblem(canvas);
+}
+
+function addHoodEmblem(hood: THREE.SkinnedMesh, material: THREE.Material, warning = false) {
+  const positions: number[] = [], normals: number[] = [], uv: number[] = [], indices: number[] = [];
+  const columns = 12, rows = 12;
+  for (let row = 0; row <= rows; row++) for (let col = 0; col <= columns; col++) {
+    const x = col / columns, y = row / rows;
+    const v = warning ? 0.42 + y * 0.05 : 0.405 + y * 0.08;
+    const u = warning ? 0.20 + x * 0.075 : 0.13 + x * 0.06;
+    const normal = hoodNormal(v, u);
+    const point = hoodPoint(v, u).addScaledVector(normal, 0.012);
+    positions.push(point.x, point.y, point.z); normals.push(normal.x, normal.y, normal.z); uv.push(x, y);
+  }
+  for (let row = 0; row < rows; row++) for (let col = 0; col < columns; col++) {
+    const a = row * (columns + 1) + col, b = a + 1, c = a + columns + 1, d = c + 1;
+    indices.push(a, b, c, b, d, c);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setIndex(indices);
+  attachSkinned(hood, geometry, material, warning ? "AvatarHoodieHoodWarning" : "AvatarHoodieHoodEmblem");
+}
+
+function addFittedHood(hood: THREE.SkinnedMesh, fleece: THREE.MeshStandardMaterial, emblem: THREE.Material) {
   const outer: number[] = [], inner: number[] = [], normals: number[] = [], uv: number[] = [], indices: number[] = [];
   const rows = 72, columns = 80;
   for (let i = 0; i <= rows; i++) for (let j = 0; j <= columns; j++) {
@@ -378,6 +455,20 @@ function addFittedHood(hood: THREE.SkinnedMesh, fleece: THREE.MeshStandardMateri
     }
   }
   attachSkinned(hood, binding, trimMaterial, "AvatarHoodieBinding");
+
+  // Fine teal piping follows the opening and fades into the neckline.
+  const pipingPoints: THREE.Vector3[] = [];
+  for (const side of [0.007, 0.993]) {
+    for (let i = 0; i <= 80; i++) {
+      const v = (side < 0.5 ? i : 80 - i) / 80 * end;
+      pipingPoints.push(hoodPoint(v, side).addScaledVector(hoodNormal(v, side), 0.009));
+    }
+  }
+  const piping = new THREE.MeshStandardMaterial({ color: 0x318c80, roughness: 0.95 });
+  attachSkinned(hood, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pipingPoints), 192, 0.004, 5, false),
+    piping, "AvatarHoodiePiping");
+  addHoodEmblem(hood, emblem);
+  addHoodEmblem(hood, hoodieWarning(), true);
 
   // A center seam follows the back of the hood.
   const back = Array.from({ length: 49 }, (_, i) => {
@@ -489,14 +580,6 @@ function surfacePanel(shirt: THREE.SkinnedMesh, surface: ShirtSurface, cols: num
   attachSkinned(shirt, panel, material, name, { indices, weights });
 }
 
-function addChestTag(shirt: THREE.SkinnedMesh, surface: ShirtSurface) {
-  const material = new THREE.MeshStandardMaterial({
-    map: tagTexture(), roughness: 0.96, alphaTest: 0.45, side: THREE.DoubleSide,
-  });
-  surfacePanel(shirt, surface, 18, 8, (u, v) => [0.58 + u * 0.64, 10.89 + v * 0.26, 0.016],
-    material, "AvatarHoodieTag");
-}
-
 function addPocket(shirt: THREE.SkinnedMesh, surface: ShirtSurface, fleece: THREE.MeshStandardMaterial) {
   const material = fleece.clone();
   material.color.multiplyScalar(0.94);
@@ -545,6 +628,7 @@ export function styleHoodie(character: THREE.Object3D) {
   const fleece = shirt.material.clone();
   // Keep the charcoal fabric readable against the dark scene.
   fleece.color.multiplyScalar(1.45);
+  fleece.color.lerp(new THREE.Color(0x20383b), 0.12);
   fleece.map = fabricTexture();
   fleece.roughness = 0.96;
   fleece.metalness = 0;
@@ -553,10 +637,12 @@ export function styleHoodie(character: THREE.Object3D) {
   stabilizeShirtHem(shirt);
   if (pants) fitMesh(pants, fittedPants);
   if (hands) fitMesh(hands, fittedHand);
-  addFittedHood(hood, fleece);
+  const emblem = hoodieEmblem();
+  addFittedHood(hood, fleece, emblem);
   const surface = shirtSurface(shirt);
   if (surface) {
-    addChestTag(shirt, surface);
+    surfacePanel(shirt, surface, 20, 20, (u, v) => [0.60 + u * 0.54, 10.84 + v * 0.56, 0.018],
+      hoodieSkull(), "AvatarHoodieChestEmblem");
     addPocket(shirt, surface, fleece);
     addShoulderSeams(shirt, surface);
   }

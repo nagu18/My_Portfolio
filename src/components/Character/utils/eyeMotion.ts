@@ -120,6 +120,9 @@ export function addEyeShader(
       vec2 p = uv * 2048.0 - vec2(780.0, 810.0);
       float start = rightEye ? 294.0 : 108.0;
       float end = rightEye ? 376.0 : 190.0;
+      // The blink border is zero outside this region. Skip the eyelid
+      // texture samples there, especially on mobile GPUs.
+      if (p.x <= start - 8.0 || p.x >= end + 8.0 || p.y <= 64.0 || p.y >= 132.0) return moved;
       float t = clamp((p.x - start) / (end - start), 0.0, 1.0);
       float edge = smoothstep(start - 8.0, start + 4.0, p.x)
         * (1.0 - smoothstep(end - 4.0, end + 8.0, p.x));

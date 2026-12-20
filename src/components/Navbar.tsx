@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HoverLinks from "./HoverLinks";
 import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { isMobileOrTablet } from "./Character/utils/deviceInput";
 import "./styles/Navbar.css";
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
@@ -16,7 +17,7 @@ const Navbar = () => {
     const updateScroller = () => {
       smoother?.kill();
       smoother = undefined;
-      if (desktop.matches && !reducedMotion.matches) {
+      if (desktop.matches && !isMobileOrTablet() && !reducedMotion.matches) {
         smoother = ScrollSmoother.create({
           wrapper: "#smooth-wrapper",
           content: "#smooth-content",

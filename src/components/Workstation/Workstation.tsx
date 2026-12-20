@@ -16,6 +16,7 @@ import { useLoading } from "../../context/LoadingProvider";
 import { setProgress } from "../Loading";
 import Landing from "../Landing";
 import { createWorkstation } from "./workstationScene";
+import { createTouchFramePacer } from "./touchFramePacer";
 import "./Workstation.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -103,6 +104,7 @@ export default function Workstation() {
     let stopHover: (() => void) | undefined;
     const controller = new AbortController();
     const pointerLook = createPointerLook(!gyroDevice);
+    const framePacer = gyroDevice ? createTouchFramePacer() : null;
     const tiltLook = gyroDevice ? createTiltLook(setTiltStatus) : null;
     tiltRef.current = tiltLook;
     const motionChanged = () => {
@@ -138,11 +140,8 @@ export default function Workstation() {
     let lastWorldReduced = false;
     let lastFade = NaN;
     let pendingAnimationTime = 0;
-    let lastScrollAt = -Infinity;
-    let lastRatioChange = -Infinity;
-    let slowFrames = 0;
-    let basePixelRatio = 1;
-    let pixelRatio = 1;
+    let renderWidth = 0;
+    let renderHeight = 0;
     const renderedHead = new THREE.Quaternion();
     const renderedEyes = { x: 0, y: 0, blink: 0 };
     const portraitMask = window.matchMedia("(max-width: 767.98px) and (orientation: portrait)");
@@ -169,33 +168,15 @@ export default function Workstation() {
     const draw = (now: number) => {
       frame = 0;
       if (!renderer || !world || !visible || failed || !ready) return;
+      if (!motion.matches && framePacer && !framePacer.shouldUpdate(now)) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      const updateStarted = framePacer ? performance.now() : 0;
       if (boundsDirty && !gyroDevice) updateBounds();
       const frameMs = lastTime ? now - lastTime : 0;
       const delta = Math.min(frameMs / 1000, 0.05);
       lastTime = now;
-      if (gyroDevice && basePixelRatio > 1) {
-        const scrolling = now - lastScrollAt < 160;
-        if (scrolling && frameMs > 0 && frameMs < 200) {
-          slowFrames = frameMs > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-        } else if (!scrolling) {
-          slowFrames = 0;
-        }
-        let nextRatio = pixelRatio;
-        // Reduce GPU pixel work only during a sustained slow scroll. Restore
-        // the original resolution once scrolling settles.
-        if (scrolling && slowFrames >= 5 && now - lastRatioChange > 400) {
-          nextRatio = Math.max(1, pixelRatio - 0.25);
-          slowFrames = 0;
-        } else if (now - lastScrollAt > 500) {
-          nextRatio = basePixelRatio;
-        }
-        if (nextRatio !== pixelRatio) {
-          pixelRatio = nextRatio;
-          lastRatioChange = now;
-          renderer.setPixelRatio(pixelRatio);
-          forceRender = true;
-        }
-      }
       const deskVisible = motion.matches ? progress >= 0.5 : progress > 0.035;
       if (headBone) pointerLook.restore(headBone);
       // Typing affects the hands and legs, which are outside the portrait view.
@@ -251,6 +232,7 @@ export default function Workstation() {
         lastRenderedProgress = progress;
         forceRender = false;
       }
+      if (framePacer) framePacer.updated(now, performance.now() - updateStarted);
       if (!motion.matches && !document.hidden) frame = requestAnimationFrame(draw);
     };
     const schedule = () => {
@@ -260,7 +242,11 @@ export default function Workstation() {
       if (!renderer || !world) return;
       updateBounds();
       const { width, height } = stageBounds;
-      if (!width || !height) return;
+      if (!width || !height || (width === renderWidth && height === renderHeight)) return;
+      // Resizing a WebGL canvas clears its backing store. Safari can send
+      // repeated resize notifications while its browser bars move.
+      renderWidth = width;
+      renderHeight = height;
       aspect = width / height;
       forceRender = true;
       if (portraitMask.matches) renderer.domElement.style.setProperty("--intro-fade", String(lastFade || 0));
@@ -274,7 +260,7 @@ export default function Workstation() {
       try {
         renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
         const touchDevice = window.matchMedia("(pointer: coarse)").matches;
-        basePixelRatio = pixelRatio = Math.min(window.devicePixelRatio || 1, touchDevice ? 1.5 : 2);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, touchDevice ? 1.5 : 2);
         renderer.setPixelRatio(pixelRatio);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.05;
@@ -297,18 +283,23 @@ export default function Workstation() {
           animation = setAnimations(model);
           animation.mixer.update(0);
           if (hoverRef.current) stopHover = animation.hover(model, hoverRef.current);
-          activeWorld.animate(0, progress, aspect, motion.matches);
-          await activeRenderer.compileAsync(activeWorld.scene, activeWorld.camera);
-          if (controller.signal.aborted) return;
-          if (gyroDevice) {
-            const restoreMaterials = activeWorld.prepareOpaqueMaterials();
-            try {
+          // Upload geometry and textures and compile both material variants
+          // while the canvas is still hidden. The first scroll can then use
+          // the existing GPU resources, including on Safari.
+          try {
+            for (const warmProgress of [1, 0.2]) {
+              activeWorld.animate(0, warmProgress, aspect, false);
               await activeRenderer.compileAsync(activeWorld.scene, activeWorld.camera);
-            } finally {
-              restoreMaterials();
+              if (controller.signal.aborted) return;
+              activeRenderer.render(activeWorld.scene, activeWorld.camera);
             }
-            if (controller.signal.aborted) return;
+          } finally {
+            if (!controller.signal.aborted) {
+              activeWorld.animate(0, progress, aspect, motion.matches);
+            }
           }
+          if (controller.signal.aborted) return;
+          activeRenderer.render(activeWorld.scene, activeWorld.camera);
           ready = true;
           setAvatarReady(true);
           if (!motion.matches && !tiltPaused.current) void tiltLook?.enable();
@@ -334,6 +325,7 @@ export default function Workstation() {
       }
     };
     const updateProgress = (value: number) => {
+      if (value !== progress) framePacer?.noteScroll(performance.now());
       progress = value;
       markBoundsDirty();
       const showControl = value < 0.20;
@@ -355,9 +347,9 @@ export default function Workstation() {
       id: "workstation-reveal",
       trigger: section,
       start: "top top",
-      end: () => `+=${Math.round(window.innerHeight * (motion.matches ? 1 : 1.7))}`,
-      pin,
-      anticipatePin: 1,
+      end: () => `+=${Math.round((pin.clientHeight || window.innerHeight) * (motion.matches ? 1 : 1.7))}`,
+      pin: gyroDevice ? false : pin,
+      anticipatePin: gyroDevice ? 0 : 1,
       invalidateOnRefresh: true,
       onUpdate: (self) => updateProgress(self.progress),
     });
@@ -372,17 +364,17 @@ export default function Workstation() {
         cancelAnimationFrame(frame);
         frame = 0;
         lastTime = 0;
+        framePacer?.reset();
       }
     }, { rootMargin: "160px" });
     observer.observe(host);
     const sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(host);
     const visibilityChanged = () => {
-      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; lastTime = 0; }
+      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; lastTime = 0; framePacer?.reset(); }
       else schedule();
     };
-    const onTouchScroll = () => { lastScrollAt = performance.now(); };
-    window.addEventListener("scroll", gyroDevice ? onTouchScroll : markBoundsDirty, { passive: true });
+    if (!gyroDevice) window.addEventListener("scroll", markBoundsDirty, { passive: true });
     document.addEventListener("visibilitychange", visibilityChanged);
     return () => {
       trigger.kill();
@@ -395,7 +387,7 @@ export default function Workstation() {
       pointerLook.dispose();
       observer.disconnect();
       sizeObserver.disconnect();
-      window.removeEventListener("scroll", gyroDevice ? onTouchScroll : markBoundsDirty);
+      if (!gyroDevice) window.removeEventListener("scroll", markBoundsDirty);
       document.removeEventListener("visibilitychange", visibilityChanged);
       cancelAnimationFrame(frame);
       if (headBone) pointerLook.restore(headBone);
@@ -414,7 +406,8 @@ export default function Workstation() {
   }, [setLoading, gyroDevice]);
 
   return (
-    <section className="workstation-section" id="workstation" ref={sectionRef} aria-label="Interactive portfolio introduction">
+    <section className={`workstation-section${gyroDevice ? " workstation-section--native-pin" : ""}`}
+      id="workstation" ref={sectionRef} aria-label="Interactive portfolio introduction">
       <div className="workstation-pin" ref={pinRef}>
         <div className={`workstation-stage${avatarReady ? " is-ready" : ""}`} ref={canvasRef} aria-hidden={!unavailable}>
           {unavailable && <div className="workstation-fallback-view">

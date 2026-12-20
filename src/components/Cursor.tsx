@@ -28,8 +28,10 @@ const Cursor = () => {
       }
     };
     const move = (event: PointerEvent) => {
+      // Touch gestures never use the custom cursor. Avoid a style write on
+      // every touch move, including on hybrid devices with a mouse attached.
       if (event.pointerType === "touch" || !finePointer.matches) {
-        hide();
+        if (initialized) hide();
         return;
       }
       targetX = event.clientX;
@@ -43,7 +45,7 @@ const Cursor = () => {
       if (!frame) frame = requestAnimationFrame(draw);
     };
     const hide = () => {
-      cursor.style.opacity = "0";
+      if (initialized) cursor.style.opacity = "0";
       cancelAnimationFrame(frame);
       frame = 0;
       lastFrame = 0;

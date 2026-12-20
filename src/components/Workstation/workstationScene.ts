@@ -342,6 +342,8 @@ export function createWorkstation() {
   let lastDeskFade = -1;
 
   const dummy = new THREE.Object3D();
+  const tangentBefore = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
   const axis = new THREE.Vector3(0, 1, 0);
   const target = new THREE.Vector3();
   const projected = new THREE.Vector3();
@@ -358,21 +360,6 @@ export function createWorkstation() {
   let lastCameraHasAvatar = false;
   let lastPhase = NaN;
   let lastAirProgress = NaN;
-  // Compile both fade variants before the first touch scroll reaches the desk.
-  function prepareOpaqueMaterials() {
-    const changed: THREE.Material[] = [];
-    deskMaterials.forEach((original, material) => {
-      if (material.transparent && !original.transparent) {
-        material.transparent = false;
-        material.needsUpdate = true;
-        changed.push(material);
-      }
-    });
-    return () => changed.forEach((material) => {
-      material.transparent = true;
-      material.needsUpdate = true;
-    });
-  }
   function addAvatar(avatar: THREE.Object3D) {
     const visibleMeshes = new Set(["bodyshirt", "hand", "knagendarfbhead", "pant", "shoe", "sole",
       "stealthhoodshell", "plane", "cube002", "avatareardiamond", "avatarspectacles"]);
@@ -486,8 +473,16 @@ export function createWorkstation() {
     let index = 0;
     for (let c = 0; c < curves.length; c++) for (let j = 0; j < 3; j++) {
       const t = (j / 3 + phase * 0.20 + c * 0.037 + progress * 0.22) % 1;
-      dummy.position.copy(curves[c].getPointAt(t));
-      dummy.quaternion.setFromUnitVectors(axis, curves[c].getTangentAt(t));
+      // Share the arc-length mapping and scratch vectors with the tangent
+      // calculation. This matches Three's getTangentAt without per-frame
+      // vector allocations for each airflow particle.
+      const curve = curves[c];
+      const u = curve.getUtoTmapping(t, 0);
+      curve.getPoint(u, dummy.position);
+      curve.getPoint(Math.max(0, u - 0.0001), tangentBefore);
+      curve.getPoint(Math.min(1, u + 0.0001), tangent);
+      tangent.sub(tangentBefore).normalize();
+      dummy.quaternion.setFromUnitVectors(axis, tangent);
       const fade = 0.2 + Math.sin(t * Math.PI) * 0.8;
       dummy.scale.setScalar(fade);
       dummy.updateMatrix(); particles.setMatrixAt(index++, dummy.matrix);
@@ -509,5 +504,5 @@ export function createWorkstation() {
     materials.forEach((material) => material.dispose());
     textures.forEach((texture) => texture.dispose());
   }
-  return { scene, camera, animate, addAvatar, removeAvatar, prepareOpaqueMaterials, dispose };
+  return { scene, camera, animate, addAvatar, removeAvatar, dispose };
 }

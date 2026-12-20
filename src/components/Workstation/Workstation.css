@@ -8,10 +8,36 @@
 .workstation-pin {
   position: relative;
   width: 100%;
+  height: 100vh;
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
   background: transparent;
+}
+
+/* Native sticky positioning keeps the scene anchored by the browser's
+   scrolling compositor on touch devices, including iPhone Safari. */
+@media screen {
+  .main-body:has(.workstation-section--native-pin) {
+    overflow: visible;
+  }
+
+  .workstation-section--native-pin {
+    height: 270vh;
+    height: 270svh;
+  }
+
+  .workstation-section--native-pin .workstation-pin {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .workstation-section--native-pin {
+    height: 200vh;
+    height: 200svh;
+  }
 }
 
 .workstation-pin::before {

@@ -22,10 +22,6 @@ const About = () => {
           hunter on HackerOne and Bugcrowd, with a focus on web application
           security and vulnerability assessment.
         </p>
-        <div className="about-links">
-          <a href="https://www.linkedin.com/in/konda-nagendar-82a57b26a/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="https://github.com/nagu18" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        </div>
       </div>
     </section>
   );

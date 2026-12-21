@@ -9,6 +9,7 @@ import { setProgress } from "../Loading";
 import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
 import { createPointerLook } from "./utils/pointerLook";
 import { createEyeMotion } from "./utils/eyeMotion";
+import AvatarUnavailable from "./AvatarUnavailable";
 
 const Scene = () => {
   const canvasDiv = useRef<HTMLDivElement>(null);
@@ -144,6 +145,7 @@ const Scene = () => {
       frame = 0;
       renderer.domElement.style.visibility = "hidden";
       setFallback(true);
+      progress.clear();
     };
     const onContextRestored = () => {
       contextLost = false;
@@ -188,7 +190,7 @@ const Scene = () => {
   return (
     <div className="character-container">
       <div className="character-model" ref={canvasDiv}>
-        {fallback && <img className="character-fallback" src="/images/nagu-avatar.jpg" alt="Nagendar's avatar" />}
+        {fallback && <AvatarUnavailable />}
         <div className="character-rim" />
         <div className="character-hover" ref={hoverDivRef} />
       </div>

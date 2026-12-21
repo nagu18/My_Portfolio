@@ -1,0 +1,32 @@
+.avatar-unavailable {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: min(280px, 80%);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #c8d8d2;
+  font-size: 14px;
+  line-height: 1.5;
+  pointer-events: auto;
+}
+
+.avatar-unavailable p {
+  margin: 0 0 12px;
+}
+
+.avatar-unavailable button {
+  padding: 8px 14px;
+  border: 1px solid rgba(0, 255, 157, 0.4);
+  border-radius: 8px;
+  background: #0a1a15;
+  color: #a8ffda;
+  font: inherit;
+  cursor: pointer;
+}
+
+.avatar-unavailable button:focus-visible {
+  outline: 2px solid #00ff9d;
+  outline-offset: 3px;
+}

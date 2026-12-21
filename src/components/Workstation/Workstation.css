@@ -1,5 +1,4 @@
 .workstation-section {
-  --desk-progress: 0;
   --intro-fade: 0;
   position: relative;
   width: 100%;
@@ -57,8 +56,7 @@
   z-index: 1;
 }
 
-.workstation-stage canvas,
-.workstation-fallback-view {
+.workstation-stage canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -161,26 +159,15 @@
   font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.workstation-fallback-portrait,
-.workstation-fallback-view svg {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+/* Let the page scroll normally when the 3D scene is unavailable. */
+.workstation-section.workstation-section--unavailable {
+  height: 100vh;
+  height: 100svh;
 }
 
-.workstation-fallback-portrait {
-  width: min(80vw, 76vh);
-  height: min(80vw, 76vh);
-  object-fit: contain;
-  mask-image: radial-gradient(ellipse at center, #000 45%, transparent 74%);
-  opacity: clamp(0, calc(1 - var(--desk-progress) * 2), 1);
-}
-
-.workstation-fallback-view svg {
-  width: 92%;
-  height: 75%;
-  opacity: clamp(0, calc((var(--desk-progress) - 0.2) * 2), 1);
+.workstation-section--unavailable .workstation-pin {
+  position: relative;
+  top: auto;
 }
 
 /* Give the portrait and the text their own space on narrow screens. */

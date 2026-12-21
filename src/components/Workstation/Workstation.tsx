@@ -11,6 +11,7 @@ import { createPointerLook } from "../Character/utils/pointerLook";
 import { createTiltLook, type TiltStatus } from "../Character/utils/tiltLook";
 import { isMobileOrTablet } from "../Character/utils/deviceInput";
 import { createEyeMotion } from "../Character/utils/eyeMotion";
+import AvatarUnavailable from "../Character/AvatarUnavailable";
 import { setAllTimeline } from "../utils/GsapScroll";
 import { useLoading } from "../../context/LoadingProvider";
 import { setProgress } from "../Loading";
@@ -20,38 +21,6 @@ import { createTouchFramePacer } from "./touchFramePacer";
 import "./Workstation.css";
 
 gsap.registerPlugin(ScrollTrigger);
-
-function WorkstationFallback() {
-  return (
-    <svg className="workstation-fallback" viewBox="0 0 1000 440" role="img" aria-label="Seated avatar at a dual-monitor desk with a desktop computer">
-      <defs>
-        <linearGradient id="deskTop" x2="0" y2="1"><stop stopColor="#34484d" /><stop offset="1" stopColor="#142228" /></linearGradient>
-        <linearGradient id="deskPanel" x2="1" y2="1"><stop stopColor="#28383e" /><stop offset="1" stopColor="#0b141b" /></linearGradient>
-        <radialGradient id="fanGlow"><stop stopColor="#183b38" /><stop offset="0.7" stopColor="#153d39" /><stop offset="0.8" stopColor="#4ef7bb" /><stop offset="1" stopColor="#11312c" /></radialGradient>
-        <clipPath id="avatarPortrait"><ellipse cx="238" cy="111" rx="63" ry="77" /></clipPath>
-      </defs>
-      <path d="M121 193 Q119 164 150 165 H180 L195 309 L144 321 Z M144 321 L129 424 H143 L164 321 M192 321 L212 423 H225 L210 318" fill="#26383e" stroke="#47615f" strokeWidth="3" />
-      <path d="M169 293 Q161 328 197 345 L267 362 L276 418 H308 L302 342 Q295 321 249 304 Z M214 299 Q205 335 240 350 L303 367 L322 416 H350 L336 342 Q321 321 264 305 Z" fill="#19252d" stroke="#35474e" strokeWidth="3" />
-      <path d="M274 413 H310 L322 428 Q323 435 307 435 H270 Z M319 413 H350 L368 427 Q369 435 353 435 H317 Z" fill="#34464e" />
-      <path d="M180 181 Q216 158 262 179 Q285 195 295 250 L338 278 L323 296 L268 278 L262 310 Q210 328 162 302 Q153 233 180 181 Z" fill="#202d35" stroke="#35474e" strokeWidth="3" />
-      <path d="M180 206 Q163 246 180 271 Q195 289 253 289 L310 285 L311 272 L245 267 L212 230" fill="#24333b" stroke="#35474e" strokeWidth="3" />
-      <path d="M304 273 Q323 263 342 275 L356 286 L336 292 L307 287 Z" fill="#aa795e" />
-      <image href="/images/nagu-avatar.jpg" x="164" y="25" width="150" height="165" preserveAspectRatio="xMidYMid slice" clipPath="url(#avatarPortrait)" />
-      <path d="M70 309 L835 309 L958 357 L139 357 Z" fill="url(#deskTop)" stroke="#396058" />
-      <path d="M139 357 H958 V370 H139 Z M155 370 H171 V432 H155 Z M921 370 H938 V432 H921 Z" fill="#18292e" />
-      <path d="M140 365 H952" stroke="#43deb0" strokeWidth="2" />
-      {[370, 550].map((x) => <g key={x}>
-        <rect x={x} y="80" width="170" height="151" rx="7" fill="url(#deskPanel)" stroke="#47615f" strokeWidth="2" />
-        <path d={`M${x + 12} 120 l18 -23 h110 l18 23 v72 l-18 24 h-110 l-18 -24 Z`} fill="#111c22" stroke="#31484b" />
-        <image href="/images/kali-dragon.png" x={x + 51} y="115" width="68" height="50" />
-        <path d={`M${x + 85} 198 v95 m-29 0 h58`} stroke="#354a4e" strokeWidth="12" strokeLinecap="round" />
-      </g>)}
-      <path d="M722 92 L805 73 L908 101 V291 L825 314 L722 286 Z" fill="url(#deskPanel)" stroke="#48635f" strokeWidth="3" />
-      {[135, 192, 249].map((y) => <g key={y}><circle cx="861" cy={y} r="24" fill="url(#fanGlow)" /><circle cx="861" cy={y} r="6" fill="#294c43" /></g>)}
-      <path d="M737 128 Q773 110 807 119 M737 171 Q773 153 807 162 M737 214 Q773 196 807 205" fill="none" stroke="#53e8c4" strokeWidth="2" opacity="0.7" />
-    </svg>
-  );
-}
 
 export default function Workstation() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -129,7 +98,6 @@ export default function Workstation() {
     let visible = false;
     let failed = false;
     let ready = false;
-    let avatarFailed = false;
     let gyroControlVisible = true;
     let lastTime = 0;
     let aspect = 1.65;
@@ -142,27 +110,33 @@ export default function Workstation() {
     let pendingAnimationTime = 0;
     let renderWidth = 0;
     let renderHeight = 0;
+    let trigger: ScrollTrigger | undefined;
     const renderedHead = new THREE.Quaternion();
     const renderedEyes = { x: 0, y: 0, blink: 0 };
     const portraitMask = window.matchMedia("(max-width: 767.98px) and (orientation: portrait)");
     const start = performance.now();
 
-    const contextLost = (event: Event) => {
-      event.preventDefault();
+    const showUnavailable = () => {
       failed = true;
       cancelAnimationFrame(frame);
       frame = 0;
+      controller.abort();
       if (renderer) renderer.domElement.style.display = "none";
-      host.style.setProperty("--desk-progress", String(progress));
+      trigger?.kill();
+      trigger = undefined;
+      pin.style.setProperty("--intro-fade", "0");
+      section.style.setProperty("--intro-fade", "0");
+      if (introRef.current) {
+        introRef.current.style.setProperty("--intro-fade", "0");
+        introRef.current.inert = false;
+      }
+      setAvatarReady(false);
       setUnavailable(true);
+      loadingProgress.clear();
     };
-    const contextRestored = () => {
-      if (avatarFailed) return;
-      failed = false;
-      forceRender = true;
-      if (renderer) renderer.domElement.style.display = "";
-      setUnavailable(false);
-      schedule();
+    const contextLost = (event: Event) => {
+      event.preventDefault();
+      showUnavailable();
     };
 
     const draw = (now: number) => {
@@ -267,7 +241,6 @@ export default function Workstation() {
         renderer.setClearColor(0x071210, 0);
         world = createWorkstation();
         renderer.domElement.addEventListener("webglcontextlost", contextLost);
-        renderer.domElement.addEventListener("webglcontextrestored", contextRestored);
         host.appendChild(renderer.domElement);
         renderer.domElement.style.setProperty("--intro-fade", String(lastFade || 0));
         resize();
@@ -308,20 +281,12 @@ export default function Workstation() {
         }).catch((error: unknown) => {
           if (controller.signal.aborted) return;
           console.warn("Could not prepare the seated avatar", error);
-          avatarFailed = true;
-          failed = true;
-          activeRenderer.domElement.style.display = "none";
-          host.style.setProperty("--desk-progress", String(progress));
-          setUnavailable(true);
-          loadingProgress.clear();
+          showUnavailable();
         });
       } catch (error) {
         console.warn("Workstation WebGL is unavailable", error);
-        failed = true;
+        showUnavailable();
         renderer?.dispose();
-        host.style.setProperty("--desk-progress", String(progress));
-        setUnavailable(true);
-        loadingProgress.clear();
       }
     };
     const updateProgress = (value: number) => {
@@ -333,7 +298,6 @@ export default function Workstation() {
         gyroControlVisible = showControl;
         setShowGyroControl(showControl);
       }
-      if (failed) host.style.setProperty("--desk-progress", String(progress));
       const fade = motion.matches ? Number(progress >= 0.5) : THREE.MathUtils.smoothstep(progress, 0.015, 0.25);
       if (fade !== lastFade) {
         lastFade = fade;
@@ -343,7 +307,7 @@ export default function Workstation() {
       if (introRef.current && introRef.current.inert !== (fade >= 0.95)) introRef.current.inert = fade >= 0.95;
       schedule();
     };
-    const trigger = ScrollTrigger.create({
+    trigger = ScrollTrigger.create({
       id: "workstation-reveal",
       trigger: section,
       start: "top top",
@@ -377,7 +341,7 @@ export default function Workstation() {
     if (!gyroDevice) window.addEventListener("scroll", markBoundsDirty, { passive: true });
     document.addEventListener("visibilitychange", visibilityChanged);
     return () => {
-      trigger.kill();
+      trigger?.kill();
       pageTimeline.revert();
       loadingProgress.cancel();
       controller.abort();
@@ -399,21 +363,17 @@ export default function Workstation() {
       }
       world?.dispose();
       renderer?.domElement.removeEventListener("webglcontextlost", contextLost);
-      renderer?.domElement.removeEventListener("webglcontextrestored", contextRestored);
       renderer?.dispose();
       renderer?.domElement.remove();
     };
   }, [setLoading, gyroDevice]);
 
   return (
-    <section className={`workstation-section${gyroDevice ? " workstation-section--native-pin" : ""}`}
+    <section className={`workstation-section${gyroDevice ? " workstation-section--native-pin" : ""}${unavailable ? " workstation-section--unavailable" : ""}`}
       id="workstation" ref={sectionRef} aria-label="Interactive portfolio introduction">
       <div className="workstation-pin" ref={pinRef}>
         <div className={`workstation-stage${avatarReady ? " is-ready" : ""}`} ref={canvasRef} aria-hidden={!unavailable}>
-          {unavailable && <div className="workstation-fallback-view">
-            <img className="workstation-fallback-portrait" src="/images/nagu-avatar.jpg" alt="Nagendar's avatar" />
-            <WorkstationFallback />
-          </div>}
+          {unavailable && <AvatarUnavailable />}
           <div className="workstation-head-hover" ref={hoverRef} />
         </div>
         <div className="workstation-intro" ref={introRef}>

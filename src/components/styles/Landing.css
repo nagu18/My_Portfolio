@@ -162,18 +162,6 @@
   pointer-events: none;
   z-index: 2;
 }
-.character-fallback {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(100%, 720px);
-  height: 100%;
-  object-fit: contain;
-  transform: translate(-50%, -50%);
-  mask-image: radial-gradient(ellipse at center, #000 42%, transparent 74%);
-  pointer-events: none;
-  z-index: 2;
-}
 .character-hover {
   position: absolute;
   width: 280px;

@@ -37,16 +37,17 @@ const SocialIcons = () => {
           </a>
         </span>
       </div>
-      <button
-        type="button"
+      <a
         className="resume-button"
-        onClick={() => window.print()}
+        href="/cv.html?print=1"
+        target="_blank"
+        rel="noopener noreferrer"
       >
         <HoverLinks text="PRINT CV" />
         <span>
           <TbNotes />
         </span>
-      </button>
+      </a>
     </div>
   );
 };

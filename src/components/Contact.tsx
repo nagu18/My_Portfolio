@@ -41,9 +41,9 @@ const Contact = () => (
 
     <footer className="contact-footer">
       <span>Cybersecurity Portfolio by <strong>Konda Nagendar</strong></span>
-      <button type="button" className="contact-print" onClick={() => window.print()}>
+      <a className="contact-print" href="/cv.html?print=1" target="_blank" rel="noopener noreferrer">
         <MdPrint aria-hidden="true" /> Print CV
-      </button>
+      </a>
       <span><MdCopyright aria-hidden="true" /> {new Date().getFullYear()}</span>
     </footer>
   </section>

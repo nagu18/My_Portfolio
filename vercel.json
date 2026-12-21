@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "konda-nagendar-portfolio\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://portfolio.offsec-nagu.space/:path*",
+      "permanent": true
+    }
+  ]
+}

@@ -57,13 +57,9 @@
   line-height: 15px;
   font-weight: 600;
   color: #7ee7c3;
-  cursor: pointer;
-  transition: 0.5s;
+  cursor: default;
   transform-origin: left bottom;
   transform: translateX(100%) rotateZ(-90deg);
-}
-.resume-button:hover {
-  color: #fff;
 }
 .resume-button span {
   color: #fff;

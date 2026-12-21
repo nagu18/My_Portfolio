@@ -1,5 +1,5 @@
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
-import { MdArrowOutward, MdCopyright, MdMailOutline, MdPrint } from "react-icons/md";
+import { MdArrowOutward, MdCopyright, MdMailOutline } from "react-icons/md";
 import "./styles/Contact.css";
 
 const Contact = () => (
@@ -41,9 +41,7 @@ const Contact = () => (
 
     <footer className="contact-footer">
       <span>Cybersecurity Portfolio by <strong>Konda Nagendar</strong></span>
-      <a className="contact-print" href="/cv.html?print=1" target="_blank" rel="noopener noreferrer">
-        <MdPrint aria-hidden="true" /> Print CV
-      </a>
+      <span className="contact-print">Coming soon</span>
       <span><MdCopyright aria-hidden="true" /> {new Date().getFullYear()}</span>
     </footer>
   </section>

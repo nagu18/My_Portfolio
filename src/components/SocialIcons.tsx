@@ -4,8 +4,6 @@ import {
   FaLinkedinIn,
 } from "react-icons/fa6";
 import "./styles/SocialIcons.css";
-import { TbNotes } from "react-icons/tb";
-import HoverLinks from "./HoverLinks";
 
 const SocialIcons = () => {
   const [heroVisible, setHeroVisible] = useState(true);
@@ -37,17 +35,7 @@ const SocialIcons = () => {
           </a>
         </span>
       </div>
-      <a
-        className="resume-button"
-        href="/cv.html?print=1"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <HoverLinks text="PRINT CV" />
-        <span>
-          <TbNotes />
-        </span>
-      </a>
+      <span className="resume-button">COMING SOON</span>
     </div>
   );
 };

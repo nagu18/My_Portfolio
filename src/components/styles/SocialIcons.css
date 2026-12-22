@@ -43,6 +43,7 @@
   position: absolute;
   z-index: 99;
   display: flex;
+  align-items: center;
   gap: 5px;
   bottom: 40px;
   right: 0;
@@ -57,9 +58,14 @@
   line-height: 15px;
   font-weight: 600;
   color: #7ee7c3;
-  cursor: default;
+  cursor: pointer;
+  text-transform: uppercase;
   transform-origin: left bottom;
   transform: translateX(100%) rotateZ(-90deg);
+}
+.resume-button:hover,
+.resume-button:focus-visible {
+  color: #fff;
 }
 .resume-button span {
   color: #fff;

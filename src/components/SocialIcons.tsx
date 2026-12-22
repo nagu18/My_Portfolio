@@ -3,6 +3,7 @@ import {
   FaGithub,
   FaLinkedinIn,
 } from "react-icons/fa6";
+import PrintCvButton from "./PrintCvButton";
 import "./styles/SocialIcons.css";
 
 const SocialIcons = () => {
@@ -35,7 +36,7 @@ const SocialIcons = () => {
           </a>
         </span>
       </div>
-      <span className="resume-button">COMING SOON</span>
+      <PrintCvButton className="resume-button" />
     </div>
   );
 };

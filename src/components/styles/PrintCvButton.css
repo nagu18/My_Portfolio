@@ -1,0 +1,37 @@
+.cv-notice {
+  width: min(320px, calc(100vw - 64px));
+  padding: 24px;
+  border: 1px solid rgba(0, 255, 157, 0.35);
+  border-radius: 12px;
+  background: #081410;
+  color: #eae5ec;
+  text-align: left;
+}
+
+.cv-notice::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.cv-notice h2 {
+  margin: 0;
+  color: #7ee7c3;
+  font-size: 22px;
+}
+
+.cv-notice p {
+  margin: 8px 0 20px;
+}
+
+.cv-notice form {
+  text-align: right;
+}
+
+.cv-notice button {
+  padding: 8px 16px;
+  border: 1px solid rgba(0, 255, 157, 0.35);
+  border-radius: 6px;
+  background: transparent;
+  color: #7ee7c3;
+  font: inherit;
+  cursor: pointer;
+}

@@ -160,11 +160,6 @@ const Career = () => {
               </div>
               <h3>NOW</h3>
             </div>
-            <div className="career-desc-wrap">
-              <p>
-                Preparing for the OSCP certification.
-              </p>
-            </div>
           </div>
         </div>
       </div>

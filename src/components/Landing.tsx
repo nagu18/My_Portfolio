@@ -19,10 +19,10 @@ const Landing = ({ children }: PropsWithChildren) => {
           <div className="landing-info">
             <h3>A</h3>
             <h2 className="landing-info-h2">
-              <div className="landing-h2-1">Security Operations</div>
+              <div className="landing-h2-1">Cybersecurity</div>
             </h2>
             <h2>
-              <div className="landing-h2-info">Analyst</div>
+              <div className="landing-h2-info">Engineer</div>
             </h2>
             <div className="landing-skill-strip" aria-label="Core focus areas">
               <span className="skill-pill">SOC</span>
